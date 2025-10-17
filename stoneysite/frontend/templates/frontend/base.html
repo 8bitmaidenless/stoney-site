@@ -21,7 +21,7 @@
     <body class="has-navbar-fixed-top">
 
         {% block header %}
-        <nav class="navbar is-dark is-fixed-top">
+        <nav class="navbar is-fixed-top">
             <div class="container">
                 <div class="navbar-brand">
                     <a class="navbar-item" href="/">
@@ -53,7 +53,7 @@
         {% endblock %}
 
         {% block hero %}
-        <section class="hero is-primary is-medium">
+        <section class="hero is-primary">
             <div class="hero-body">
                 <div class="container">
                     <div class="content has-text-centered">
@@ -73,7 +73,7 @@
                 <div class="messages columns is-desktop">
                     <div class="column is-6 is-offset-3">
                         {% for message in messages %}
-                        <div class="notification {% if message.tags %}{{ message.tags|message_tag }}{% endif %}">
+                        <div class="notification {% if message.tags %}is-{{ message.tags|message_tag }}{% endif %}">
                             <button type="button" class="delete"></button>
                             <div class="content indented">
                                 {{ message|linebreaks }}

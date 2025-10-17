@@ -29,43 +29,33 @@ def customer_message(request):
         message.customer = customer
         customer.unreplied = True
         customer.save()
-        # message.save()
+        subject = f'New Cutomer Message From: {customer.first_name}'
+        body = f'''
+        The following site message was received from {customer.first_name} at
+        {message.created.strftime("%m-%d-%Y")}.
 
-        try:
-            subject = f'New Customer Message: {customer.first_name}'
-            message = f'''
-            The following site message was received from {customer.first_name} at 
-            {message.created.strftime("%m/%d/%Y %H:%M")}.
-
-            Subject: "{message.subject}"
-            Message: "{message.message}"'''
-            send_mail(
-                subject,
-                message,
-                settings.DEFAULT_FROM_EMAIL,
-                [settings.CONTACT_EMAIL]
-            )
-            message.notified = True
-            send_mail(
-                'Thank you for reaching out!',
-                settings.AUTO_REPLY_MESSAGE,
-                [customer.email]
-            )
-        except:
-            pass
+        Subject: "{message.subject}"
+        Message: "{message.message}"'''
+        send_mail(
+            subject,
+            body,
+            settings.DEFAULT_FROM_EMAIL,
+            [settings.CONTACT_EMAIL],
+        )
         message.save()
         messages.success(
             request,
-            'Thank you for reaching out! Your message has been delivered to Mr. Coffelt\'s inbox and he will get to it shortly!'
+            'Thank you for reaching out! Your message has been delivered to Mr. Coffelt\'s inbox, and he shall get back to your shortly!'
         )
         return redirect(reverse('landing:index'))
     else:
         messages.error(
             request,
-            f'Sorry! An error ocurred while attempting to deliver your message! Please try again or contact Mr. Coffelt directly at {settings.CONTACT_EMAIL}.'
+            f'Sorry! An error ocurred while attempting to submit your message. Plesase try again or contact Mr. Coffelt directly at {settings.CONTACT_EMAIL}'
         )
         return redirect(reverse('customers:contact'))
-    
+
+
 
 def contact_me(request):
     form = MessageForm(data=request.GET)

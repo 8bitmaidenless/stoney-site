@@ -137,3 +137,5 @@ JOB_PHOTO_ASPECT_RATIO = '4by3'  # square, 4by3, etc.
 HERO_TEXT = '''
 Produce amount participant indeed middle door painting ready. Capital value bar trade arm great set. Race create manager material itself inside special seek. Have because sound street month reach. Least significant difference whole station. Discussion attorney alone home beyond year occur million. Baby option even cell environment high six. Ago quickly Republican data military. Shoulder success three without. Believe red institution back push. Political campaign available ago decision cell ability. Reveal room approach magazine goal party position rest. Should religious hear team. Through affect have edge sure pull accept. Tough adult fly rest rest.
 '''
+
+CONTACT_EMAIL = 'hexchamber@pm.me'
