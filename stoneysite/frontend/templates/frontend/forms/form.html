@@ -1,0 +1,18 @@
+{% if form.non_field_errors %}
+<div class="notification is-danger">
+    <button type="button" class="delete"></button>
+    <div class="content indented">
+        {% for non_field_error in form.non_field_errors %}
+        {{ non_field_error|linebreaks }}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% for field in form.hidden_fields %}
+{{ field }}
+{% endfor %}
+
+{% for field in form.visible_fields %}
+{% include "frontend/forms/field.html" %}
+{% endfor %}

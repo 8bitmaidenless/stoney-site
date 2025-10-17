@@ -1,0 +1,149 @@
+{% load static bulmatags %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}{% endblock %}</title>
+
+        {% block css %}
+        <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+        <link rel="stylesheet" type="text/css" href="{% theme_static %}">
+        <style>
+            .indented {
+                text-indent: 30px;
+            }
+        </style>
+        {% block extra_css %}{% endblock %}
+        {% endblock %}
+    </head>
+
+    <body class="has-navbar-fixed-top">
+
+        {% block header %}
+        <nav class="navbar is-dark is-fixed-top">
+            <div class="container">
+                <div class="navbar-brand">
+                    <a class="navbar-item" href="/">
+                        <span>Austin Outdoor Craft</span>
+                    </a>
+                    <a role="button" class="navbar-burger" data-target="nav-menu-main">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </a>
+                </div>
+                <div class="navbar-menu" id="nav-menu-main">
+                    <div class="navbar-start">
+                        <a class="navbar-item{% if section == 'index' %} is-active{% endif %}" href="{% url 'landing:index' %}">
+                            Home
+                        </a>
+                        <a class="navbar-item{% if section == 'about' %} is-active{% endif %}" href="{% url 'landing:about' %}">
+                            About
+                        </a>
+                    </div>
+                    <div class="navbar-end">
+                        <a class="navbar-item{% if section == 'contact' %} is-active{% endif %}" href="{% url 'customers:contact' %}">
+                            Contact Me
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        {% endblock %}
+
+        {% block hero %}
+        <section class="hero is-primary is-medium">
+            <div class="hero-body">
+                <div class="container">
+                    <div class="content has-text-centered">
+                        {% block banner %}
+                        {% endblock %}
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endblock %}
+
+        <section class="section">
+            <div class="container">
+
+                {% block messages %}
+                {% if messages %}
+                <div class="messages columns is-desktop">
+                    <div class="column is-6 is-offset-3">
+                        {% for message in messages %}
+                        <div class="notification {% if message.tags %}{{ message.tags|message_tag }}{% endif %}">
+                            <button type="button" class="delete"></button>
+                            <div class="content indented">
+                                {{ message|linebreaks }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endblock %}
+
+                {% block content_area %}
+                <div class="columns is-desktop is-centered">
+                    {% block content %}
+                    {% endblock %}
+                </div>
+                {% endblock %}
+            </div>
+        </section>
+
+        {% block modal %}{% endblock %}
+
+        {% block footer %}
+        <footer class="footer">
+            <div class="container">
+                <div class="content has-text-centered">
+                    <p>
+                        <strong>austinoutdoorcraft.com</strong> built and maintained by
+                        <a href="https://github.com/8bitmaidenless" target="_blank">Dylan Garrett</a>.
+                    </p>
+                    <p>
+                        All source code is licensed under 
+                        <a href="https://opensource.org/licenses/mit-license.php" target="_blank">MIT License</a>.
+                    </p>
+                    <p>
+                        &copy;2025
+                    </p>
+                </div>
+            </div>
+        </footer>
+        {% endblock %}
+
+        {% block javascript %}
+        {% block include_js %}{% endblock %}
+
+        <script>
+            document.addEventListener('DOMContentLoaded', (event) => {
+                (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
+                    const $notification = $delete.parentNode;
+
+                    $delete.addEventListener('click', () => {
+                        $notification.parentNode.removeChild($notification);
+                    });
+                });
+
+                const $navbarBurgers = Array.prototype.slice.call(document.querySelectorAll('.navbar-burger'), 0);
+
+                $navbarBurgers.forEach($el => {
+                    $el.addEventListener('click', () => {
+                        const target = $el.dataset.target;
+                        const $target = document.getElementById(target);
+
+                        $el.classList.toggle('is-active');
+                        $target.classList.toggle('is-active');
+                    });
+                });
+            });
+        </script>
+        
+        {% block extra_js %}{% endblock %}
+        {% endblock %}
+    </body>
+</html>

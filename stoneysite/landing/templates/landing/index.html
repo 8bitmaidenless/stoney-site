@@ -1,0 +1,192 @@
+{% extends "frontend/base.html" %}
+{% load static bulmatags %}
+{% block title %}Austin Outdoor Craft{% endblock %}
+{% block banner %}
+    <h1 class="title">Austin Outdoor Craft</h1>
+{% endblock %}
+
+{% block content %}
+    <div class="column is-fullwidth">
+        <div class="block">
+            <div class="columns is-centered is-vcentered">
+                {% for photo in primary %}
+                <div class="column is-4">
+                    <div class="box">
+                        <a href="#" class="js-modal-trigger" data-target="photo-modal-{{ photo.id }}">
+                            <figure class="image is-fullwidth {% image_aspect_ratio %}">
+                                <img src="{{ photo.image.url }}" alt="{{ photo.title }}" />
+                            </figure>
+                        </a>
+                        <hr />
+                        <div class="content">
+                            <h6 class="title is-5">
+                                {{ photo.title }}
+                            </h6>
+                            {% if photo.caption %}
+                            <p class="subtitle is-size-7 is-7 is-italic has-text-weight-light">
+                                {{ photo.catpion }}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="block">
+            <div class="columns is-centered">
+                <div class="column is-10">
+                    <div class="message is-info is-medium">
+                        <div class="message-body">
+                            <div class="content indented">
+                                {{ hero_text|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="block">
+            <div class="buttons is-centered">
+                <button type="button" class="button is-primary is-large js-modal-trigger" data-target="contact-form-modal">
+                    Contact Me
+                </button>
+            </div>
+        </div>
+        <div class="block">
+            <div class="box">
+                <div class="columns is-multiline">
+                    {% for photo in other %}
+                    <div class="column is-one-fifth">
+                        <a href="#" class="js-modal-trigger" data-target="photo-modal-{{ photo.id }}">
+                            <figure class="image is-fullwidth {% image_aspect_ratio %}">
+                                <img src="{{ photo.image.url }}" alt="{{ photo.title }}">
+                            </figure>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block modal %}
+{% for photo in primary %}
+<div class="modal" id="photo-modal-{{ photo.id }}">
+    <div class="modal-background"></div>
+    <div class="modal-content">
+        <div class="block content">
+            <h3 class="title is-3">{{ photo.title }}</h3>
+            <p class="subtitle is-italic has-text-weight-light">
+                {{ photo.caption }}
+            </p>
+        </div>
+        <div class="block">
+            <figure class="image is-fullwidth {% image_aspect_ratio %}">
+                <img src="{{ photo.image.url }}" alt="{{ photo.title }}" />
+            </figure>
+        </div>
+        <div class="block">
+            <div class="box">
+                <div class="content indented">
+                    {{ photo.description|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <button type="button" class="modal-close is-large"></button>
+</div>
+{% endfor %}
+{% for photo in other %}
+<div class="modal" id="photo-modal-{{ photo.id }}">
+    <div class="modal-background"></div>
+    <div class="modal-content">
+        <div class="block content">
+            <h3 class="title is-3">{{ photo.title }}</h3>
+            <p class="subtitle is-italic has-text-weight-light">
+                {{ photo.caption }}
+            </p>
+        </div>
+        <div class="block">
+            <figure class="image is-fullwidth {% image_aspect_ratio %}">
+                <img src="{{ photo.image.url }}" alt="{{ photo.title }}">
+            </figure>
+        </div>
+        <div class="block">
+            <div class="box">
+                <div class="content indented">
+                    {{ photo.description|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="modal" id="contact-form-modal">
+    <div class="modal-background"></div>
+    <form method="post" action="{% url 'customers:message' %}">
+        <div class="modal-card">
+            <header class="modal-card-head">
+                <p class="modal-card-title">Contact Me</p>
+            </header>
+            <section class="modal-card-body">
+                <div class="box">
+                    {% contact_form %}
+                </div>
+            </section>
+            <footer class="modal-card-foot">
+                <div class="buttons">
+                    <input type="submit" class="button is-primary is-large" value="Submit" />
+                    <button type="button" class="button is-large cancel-button">Cancel</button>
+                </div>
+            </footer>
+        </div>
+    </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+        function openModal($el) {
+            $el.classList.add('is-active');
+        }
+
+        function closeModal($el) {
+            $el.classList.remove('is-active');
+        }
+
+        function closeAllModals() {
+            (document.querySelectorAll('.modal') || []).forEach(($modal) => {
+                closeModal($modal);
+            });
+        }
+
+        (document.querySelectorAll('.js-modal-trigger') || []).forEach(($trigger) => {
+            const modal = $trigger.dataset.target;
+            const $target = document.getElementById(modal);
+
+            $trigger.addEventListener('click', () => {
+                openModal($target);
+            });
+        });
+
+        (document.querySelectorAll('.modal-background, .modal-close, .cancel-button') || []).forEach(($close) => {
+            const $target = $close.closest('.modal');
+
+            $close.addEventListener('click', () => {
+                closeModal($target);
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeAllModals();
+            }
+        });
+    });
+</script>
+{% endblock %}
