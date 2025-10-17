@@ -1,0 +1,121 @@
+{% extends "frontend/base.html" %}
+{% load bulmatags static %}
+
+{% block title %}
+Contact Me
+{% endblock %}
+
+{% block banner %}
+    <h1 class="title">AustinOutdoorCraft</h1>
+    <p class="subtitle">Contact Me</p>
+{% endblock %}
+
+{% block content %}
+    <div class="column is-half">
+        <div class="block">
+            <div class="box">
+                <form method="post" action="{% url 'customers:message' %}">
+                    {{ form|bulma }}
+                    {% csrf_token %}
+                    <div class="field">
+                        <p class="control">
+                            <input type="submit" class="button is-primary is-large" value="Submit" />
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="block">
+            <div class="notification is-info">
+                <button type="button" class="delete"></button>
+                <div class="content indented">
+                    <p>
+                        If you are having trouble using the contact form above or would like to reach out
+                        to Mr. Coffelt <em>directly</em>, you may find his phone number and primary
+                        email address below.
+                    </p>
+                </div>
+            </div>
+            <div class="media box">
+                <div class="media-left">
+                    <a class="js-modal-trigger" href="#" data-target="contact-photo-modal">
+                        <figure class="image is-96x96 is-rounded">
+                            <img src="{% static 'img/contact-photo.jpg' %}" alt="Stoney Coffelt">
+                        </figure>
+                    </a>
+                </div>
+                <div class="media-content">
+                    <div class="content">
+                        <h5 class="title is-5">Stoney Coffelt</h5>
+                        <p>
+                            <strong>Phone:</strong> +1 (281)-570-7324
+                        </p>
+                        <p>
+                            <strong>Email:</strong> <a href="mailto:{% get_contact_email %}">
+                                {% get_contact_email %}
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block modal %}
+
+<div class="modal" id="contact-photo-modal">
+    <div class="modal-background"></div>
+    <div class="modal-content">
+        <div class="block">
+            <figure class="image is-fullwidth is-rounded">
+                <img src="{% static 'img/contact-photo.jpg' %}" alt="Stoney Coffelt" />
+            </figure>
+        </div>
+    </div>
+    <button type="button" class="modal-close is-large"></button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+        function openModal($el) {
+            $el.classList.add('is-active');
+        }
+
+        function closeModal($el) {
+            $el.classList.remove('is-active');
+        }
+
+        function closeAllModals() {
+            (document.querySelectorAll('.modal') || []).forEach(($modal) => {
+                closeModal($modal);
+            });
+        }
+
+        (document.querySelectorAll('.js-modal-trigger') || []).forEach(($trigger) => {
+            const modal = $trigger.dataset.target;
+            const $target = document.getElementById(modal);
+
+            $trigger.addEventListener('click', () => {
+                openModal($target);
+            });
+        });
+
+        (document.querySelectorAll('.modal-background, .modal-close, .cancel-button') || []).forEach(($close) => {
+            const $modal = $close.closest('.modal');
+
+            $close.addEventListener('click', () => {
+                closeModal($modal);
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeAllModals();
+            }
+        });
+    });
+</script>
+{% endblock %}

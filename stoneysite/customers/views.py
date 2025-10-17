@@ -1,12 +1,13 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from django.conf import settings
 from django.core.mail import send_mail
 from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
 
 from customers.forms import MessageForm
-from customers.models import Customer
+from customers.models import Customer, Message
 
 # Create your views here.
 
@@ -29,6 +30,7 @@ def customer_message(request):
         message.customer = customer
         customer.unreplied = True
         customer.save()
+        message.save()
         subject = f'New Cutomer Message From: {customer.first_name}'
         body = f'''
         The following site message was received from {customer.first_name} at
@@ -42,7 +44,6 @@ def customer_message(request):
             settings.DEFAULT_FROM_EMAIL,
             [settings.CONTACT_EMAIL],
         )
-        message.save()
         messages.success(
             request,
             'Thank you for reaching out! Your message has been delivered to Mr. Coffelt\'s inbox, and he shall get back to your shortly!'
@@ -58,12 +59,26 @@ def customer_message(request):
 
 
 def contact_me(request):
-    form = MessageForm(data=request.GET)
+    form = MessageForm()
     return render(
         request,
         'customers/contact.html',
         {
             'section': 'contact',
             'form': form,
+        }
+    )
+
+
+@staff_member_required
+def admin_customer_messages(request, customer_id):
+    customer = get_object_or_404(Customer, id=customer_id)
+    messages = customer.messages.order_by('created')
+    return render(
+        request,
+        'admin/customers/customer/detail.html',
+        {
+            'customer': customer,
+            'messages': messages,
         }
     )

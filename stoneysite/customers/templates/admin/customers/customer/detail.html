@@ -1,0 +1,94 @@
+{% extends "admin/base_site.html" %}
+{% load bulmatags %}
+{% block title %}
+Customer #{{ customer.id }}: {{ customer.last_name }}, {{ customer.first_name }} {{ block.super }}
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+    <a href="{% url 'admin:customers_customer_changelist' %}">Customers</a>
+    &rsaquo;
+    <a href="{% url 'admin:customers_customer_change' customer.id %}">Customer {{ customer.id }}</a>
+    &rsaquo; Messages
+</div>
+{% endblock %}
+
+{% block content %}
+    <div class="module">
+        <h1>
+            Customer #{{ customer.id }}: {{ customer.last_name }}, {{ customer.first_name }}
+        </h1>
+        <ul class="object-tools">
+            <li>
+                <a href="#" onclick="window.print();">
+                    Print messages
+                </a>
+            </li>
+        </ul>
+        <table>
+            <tr>
+                <th>Created</th>
+                <td>{{ customer.created }}</td>
+            </tr>
+            <tr>
+                <th>Lead type</th>
+                <td>{{ customer.category }}</td>
+            </tr>
+            <tr>
+                <th>Name</th>
+                <td>{{ customer.first_name }} {{ customer.last_name }}</td>
+            </tr>
+            <tr>
+                <th>Email</th>
+                <td>
+                    <a href="mailto:{{ customer.email }}">{{ customer.email }}</a>
+                </td>
+            </tr>
+            <tr>
+                <th>Phone number</th>
+                <td>
+                    {% if customer.phone %}
+                    {{ customer.country_code }} {{ customer.phone|phone }}
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Address</th>
+                <td>
+                    {{ customer.address }},<br />
+                    {{ customer.city }}, {{ customer.state }} {{ customer.postal_code }}
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="module">
+        <h2>Notes</h2>
+        <div>
+            {{ customer.notes|linebreaks }}
+        </div>
+    </div>
+    <div class="module">
+        {% for message in messages %}
+        <table>
+            <tr>
+                <th>Created</th>
+                <td>{{ message.created }}</td>
+            </tr>
+            <tr>
+                <th>Subject</th>
+                <td>{{ message.subject|truncatewords:15 }}</td>
+            </tr>
+            <tr>
+                <th>Sender name</th>
+                <td>{{ message.first_name }}</td>
+            </tr>
+        </table>
+        <h4>Message</h4>
+        <div>
+            {{ message.message|linebreaks }}
+        </div>
+        <hr />
+        {% endfor %}
+    </div>
+{% endblock %}

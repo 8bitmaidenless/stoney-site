@@ -1,0 +1,138 @@
+{% extends "frontend/base.html" %}
+{% load static bulmatags %}
+{% block title %}About us{% endblock %}
+
+{% block banner %}
+    <h1 class="title">
+        AustinOutdoorCraft
+    </h1>
+    <p class="subtitle">About us</p>
+{% endblock %}
+
+{% block content %}
+<div class="column is-fullwidth">
+    <div class="block">
+        <div class="columns is-centered">
+            <div class="column is-three-fifths">
+                <div class="box">
+                    <div class="block content">
+                        <h3 class="title is-3">About us</h3>
+                    </div>
+                    <div class="content indented">
+                        {{ about }}
+                    </div>
+                </div>
+            </div>
+            <div class="column is-two-fifths">
+                <div class="block">
+                    <nav class="panel is-primary">
+                        <p class="panel-heading is-size-3">Our services</p>
+                        {% for service in services %}
+                        <a class="panel-block js-modal-trigger is-size-5" data-target="service-modal-{{ service.id }}" href="#">
+                            {{ service.name }}
+                        </a>
+                        {% endfor %}
+                    </nav>
+                </div>
+                <div class="block">
+                    <div class="buttons is-right">
+                        <button type="button" class="button is-primary is-large js-modal-trigger" data-target="contact-form-modal">Contact Me</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block modal %}
+
+<div class="modal" id="contact-form-modal">
+    <div class="modal-background"></div>
+    <form method="post" action="{% url 'customers:message' %}">
+        <div class="modal-card">
+            <header class="modal-card-head">
+                <p class="modal-card-title">Contact Me</p>
+            </header>
+            <section class="modal-card-body">
+                <div class="box">
+                    {% contact_form %}
+                </div>
+            </section>
+            <footer class="modal-card-foot">
+                <div class="buttons is-centered">
+                    <input type="submit" class="button is-primary is-large" value="Submit" />
+                    <button type="button" class="button is-danger is-outlined is-large cancel-button">Cancel</button>
+                </div>
+            </footer>
+        </div>
+    </form>
+</div>
+
+{% for service in services %}
+
+<div class="modal" id="service-modal-{{ service.id }}">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title">{{ service.name }}</p>
+        </header>
+        <section class="modal-card-body">
+            <div class="box">
+                <div class="content indented">
+                    {{ service.description|linebreaks }}
+                </div>
+            </div>
+        </section>
+        <footer class="modal-card-foot">
+            <div class="buttons">
+                <button type="button" class="button is-large cancel-button">Close</button>
+            </div>
+        </footer>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+        function openModal($el) {
+            $el.classList.add('is-active');
+        }
+
+        function closeModal($el) {
+            $el.classList.remove('is-active');
+        }
+
+        function closeAllModals() {
+            (document.querySelectorAll('.modal') || []).forEach(($modal) => {
+                closeModal($el);
+            });
+        }
+
+        (document.querySelectorAll('.js-modal-trigger') || []).forEach(($trigger) => {
+            const modal = $trigger.dataset.target;
+            const $target = document.getElementById(modal);
+
+            $trigger.addEventListener('click', () => {
+                openModal($target);
+            });
+        });
+
+        (document.querySelectorAll('.modal-background, .modal-close, .cancel-button') || []).forEach(($close) => {
+            const $modal = $close.closest('.modal');
+
+            $close.addEventListener('click', () => {
+                closeModal($modal);
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeAllModals();
+            }
+        });
+    });
+</script>
+{% endblock %}

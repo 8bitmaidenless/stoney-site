@@ -1,4 +1,5 @@
 from pathlib import Path
+from string import digits
 
 import django
 from django import template, forms
@@ -159,6 +160,8 @@ def is_file(field):
 def addclass(field, css_class):
     if len(field.errors) > 0:
         css_class += ' is-danger'
+    if field.field.required:
+        css_class += f' {field.form.required_css_class}'
     field_classes = field.field.widget.attrs.get('class', '')
     field_classes += f' {css_class}'
     return field.as_widget(attrs={'class': field_classes})
@@ -192,11 +195,28 @@ def image_aspect_ratio():
     return mark_safe(f'is-{aspect_ratio}')
 
 
-# @register.simple_tag
-# def contact_form():
-#     form = MessageForm()
-#     return form
 @register.inclusion_tag('customers/includes/contact_form.html')
 def contact_form():
     form = MessageForm()
     return {'form': form}
+
+
+@register.filter(name='phone')
+def format_phone_number(phone_number):
+    phone_number = str(phone_number)
+    for ch in phone_number:
+        if ch not in digits:
+            phone_number = phone_number.replace(ch, '')
+    if len(phone_number) != 10:
+        return ''
+    area_code = phone_number[:3]
+    rest = phone_number[3:]
+    end = rest[-4:]
+    mid = rest.replace(end, '')
+    formatted_phone = f'({area_code})-{mid}-{end}'
+    
+
+@register.simple_tag
+def get_contact_email():
+    email = settings.CONTACT_EMAIL or '' 
+    return mark_safe(email)
